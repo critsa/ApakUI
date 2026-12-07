@@ -43,6 +43,10 @@ addon that provides **LibSharedMedia-3.0** fonts or bar textures: ApakUI finds t
 lists in `/apaui`. ApakUI does not include the library. One such addon is SharedMedia:
 <https://www.curseforge.com/wow/addons/sharedmedia/files/all?page=1&pageSize=20&version=7.0.3&showAlphaFiles=hide>
 
+## Support
+ApakUI is free. If you enjoy it and would like to leave a tip, you can do so on Ko-fi:
+<https://ko-fi.com/apaki>
+
 ## Art credits
 The portrait icons in `ApakUI_Portraits` come in three styles: the class icons, *Flat Style* (class) and
 *Flat Cartoonish* (class and spec).
