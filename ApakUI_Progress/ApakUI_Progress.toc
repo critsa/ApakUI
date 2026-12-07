@@ -2,7 +2,7 @@
 ## Title: ApakUI |cff69ccf0Progression Bars|r
 ## Notes: The experience / reputation / honor and artifact power bars. Loaded by ApakUI Core.
 ## Author: Apaki
-## Version: 1.2.0
+## Version: 1.2.2
 ## X-License: GPL-3.0
 ## Dependencies: ApakUI_Core
 ## LoadOnDemand: 1

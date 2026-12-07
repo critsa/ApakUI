@@ -2,7 +2,7 @@
 ## Title: ApakUI |cff69ccf0Action Bars|r
 ## Notes: Dresses the game's own action buttons (Frames 22). Loaded by ApakUI Core.
 ## Author: Apaki
-## Version: 1.2.0
+## Version: 1.2.2
 ## X-License: GPL-3.0
 ## Dependencies: ApakUI_Core
 ## LoadOnDemand: 1

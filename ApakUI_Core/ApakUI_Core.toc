@@ -2,7 +2,7 @@
 ## Title: ApakUI |cff69ccf0Core|r
 ## Notes: Settings and module loader for ApakUI. Type /apaui for options.
 ## Author: Apaki
-## Version: 1.2.0
+## Version: 1.2.2
 ## X-License: GPL-3.0
 ## SavedVariables: ApakUIDB
 ## OptionalDeps: LibSharedMedia-3.0, SharedMedia, SharedMediaAdditionalFonts

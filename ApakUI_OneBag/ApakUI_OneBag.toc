@@ -2,7 +2,7 @@
 ## Title: ApakUI |cff69ccf0OneBag|r
 ## Notes: All your bags in one plain window (no sections, no rules): the light alternative to ApakUI Bags. Chosen on the Bags page of /apaui; loaded by ApakUI Core instead of ApakUI Bags.
 ## Author: Apaki
-## Version: 1.2.0
+## Version: 1.2.2
 ## X-License: GPL-3.0
 ## Dependencies: ApakUI_Core
 ## LoadOnDemand: 1

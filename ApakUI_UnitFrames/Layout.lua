@@ -443,7 +443,7 @@ Add(health, 'disconnected', 'Offline', colors.disconnected)
 local frames = Group('Frames', 'The flat frames: panel, portrait ring, and what shows in combat or in a vehicle.')
 Add(frames, 'frameBorder', 'Frame border', Color.frameBorder)
 Add(frames, 'frameBg', 'Frame background', Color.frameBg)
-Add(frames, 'cellBg', 'Party background', Color.cellBg)
+Add(frames, 'cellBg', 'Group cell background', Color.cellBg)
 Add(frames, 'portraitBorder', 'Portrait border', Color.portraitBorder)
 Add(frames, 'vehicleBorder', 'In a vehicle', Color.vehicleBorder)
 Add(frames, 'deadBar', 'Dead / ghost: health', Color.deadBar)
@@ -3226,7 +3226,7 @@ local function MainStyle(self, key)
 	-- inherits the higher level.
 	local isSmall = key == 'pet' or key == 'targettarget'
 	self.isSmall = isSmall
-	self.cornerMasks = self.CreateMaskTexture ~= nil -- (the bars can be cut on the panel's curve: Art.Cut)
+	self.cornerMasks = false -- (mask textures, Art.Cut: off, the client crashed with them, 8 Dec 2026)
 	if isSmall then
 		self:SetFrameLevel(self:GetFrameLevel() + 14)
 	end
