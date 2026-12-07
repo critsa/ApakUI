@@ -36,7 +36,12 @@ A unit frame, action bar, minimap, bag and progress bar suite for **World of War
   or they will fight over the same frames.
 - `ApakUI_Portraits` is optional. Without it the frames show the game's own class icons, or a 2D picture / 3D model
   (`/apaui` > a frame > General > Portrait Image).
-- LibSharedMedia (from any addon that ships it) is used automatically for extra fonts and bar textures.
+
+## More fonts and bar textures (optional)
+The unit frames and the progress bars start with the game's own fonts and bar textures. For more choices, install any
+addon that provides **LibSharedMedia-3.0** fonts or bar textures: ApakUI finds them by itself and adds them to its
+lists in `/apaui`. ApakUI does not include the library. One such addon is SharedMedia:
+<https://www.curseforge.com/wow/addons/sharedmedia/files/all?page=1&pageSize=20&version=7.0.3&showAlphaFiles=hide>
 
 ## Art credits
 The portrait icons in `ApakUI_Portraits` come in three styles: the class icons, *Flat Style* (class) and
