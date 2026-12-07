@@ -1,0 +1,21 @@
+## Interface: 70300
+## Title: ApakUI |cff69ccf0Unit Frames|r
+## Notes: Unit frames built on ApakUI_oUF (the suite's own copy of oUF). Loaded by ApakUI Core.
+## Author: Apaki
+## Version: 1.0.0
+## X-License: GPL-3.0
+## Dependencies: ApakUI_Core, ApakUI_oUF
+## OptionalDeps: ApakUI_Portraits
+## LoadOnDemand: 1
+
+Atlas.lua
+AtlasFrames.lua
+Config.lua
+Art.lua
+Tags.lua
+Inspect.lua
+Dispel.lua
+Layout.lua
+Raid.lua
+Filters.lua
+Unlock.lua

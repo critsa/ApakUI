@@ -1,0 +1,11 @@
+## Interface: 70300
+## Title: ApakUI |cff69ccf0Loot Frames|r
+## Notes: Place and size of the loot roll windows and of the alert pop-ups (achievements, loot won...). Loaded by ApakUI Core.
+## Author: Apaki
+## Version: 1.0.0
+## X-License: GPL-3.0
+## Dependencies: ApakUI_Core
+## LoadOnDemand: 1
+
+Config.lua
+Loot.lua

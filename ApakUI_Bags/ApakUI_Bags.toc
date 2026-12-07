@@ -1,0 +1,23 @@
+## Interface: 70300
+## Title: ApakUI |cff69ccf0Bags|r
+## Notes: One window for all your bags, with the items sorted into sections; the bank and the reagent bank too (also from afar). Replaces the game's bag frames. Loaded by ApakUI Core.
+## Author: Apaki
+## Version: 1.0.0
+## X-License: GPL-3.0
+## Dependencies: ApakUI_Core
+## LoadOnDemand: 1
+
+Config.lua
+Shapes.lua
+Categories.lua
+Data.lua
+Slots.lua
+Layout.lua
+Find.lua
+Frame.lua
+Bank.lua
+Counts.lua
+BagTools.lua
+Hooks.lua
+Arrange.lua
+Rules.lua

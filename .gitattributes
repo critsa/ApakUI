@@ -1,0 +1,8 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Textures and pictures are never touched by line-ending conversion
+*.tga binary
+*.blp binary
+*.png binary
+*.jpg binary

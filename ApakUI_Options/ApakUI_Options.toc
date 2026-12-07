@@ -1,0 +1,28 @@
+## Interface: 70300
+## Title: ApakUI |cff69ccf0Options|r
+## Notes: Settings window for ApakUI. Only loads when you type /apaui.
+## Author: Apaki
+## Version: 1.0.0
+## X-License: GPL-3.0
+## Dependencies: ApakUI_Core
+## LoadOnDemand: 1
+
+Widgets.lua
+Window.lua
+General.lua
+Media.lua
+UnitTabs.lua
+Global.lua
+ExtraAction.lua
+EncounterBar.lua
+Units.lua
+AuraFilters.lua
+ActionBars.lua
+EachBar.lua
+Minimap.lua
+Auras.lua
+Progress.lua
+LootFrames.lua
+Bags.lua
+Share.lua
+Profiles.lua
