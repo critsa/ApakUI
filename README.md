@@ -1,6 +1,6 @@
 # ApakUI
 
-A unit frame, action bar, minimap, bag and progress bar suite for **World of Warcraft 7.3.5** (Legion, Interface 70300).
+A lightweight UI addon suite for **World of Warcraft: Legion 7.3.5** (WoW Legion, Interface 70300): unit frames, party, raid and boss frames, action bars, minimap, bags and progress bars.
 
 ## Install
 1. Close the game.
