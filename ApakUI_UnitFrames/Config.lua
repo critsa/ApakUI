@@ -7,6 +7,7 @@ local PORTRAITS = [[Interface\AddOns\ApakUI_Portraits\Media\]]
 
 ns.Media = {
 	Corner = MEDIA .. 'Corner',           -- white corner shape that rounds the ends of the bars (make_corner.py)
+	Mask = MEDIA .. 'Mask_',               -- + TL / TR / BL / BR: mask textures that cut a bar's corner (make_masks.py)
 	Ring = MEDIA .. 'Ring',               -- 16 white quarter rings (radius 1..16 px, 1 px line): corners of the 1 px borders (make_ring.py)
 	Round = MEDIA .. 'Round',             -- white filled quarter disc: the rounded corners of the plain panel (make_round.py)
 	Frames = MEDIA .. 'Frames',           -- the new flat frames: white pieces the game colours (AtlasFrames.lua)
@@ -306,7 +307,7 @@ ns.Color = {
 	frameBorder = { 0x80 / 255, 0x80 / 255, 0x80 / 255 },
 	frameBg = { 0x19 / 255, 0x19 / 255, 0x19 / 255 },
 	portraitBorder = { 0x80 / 255, 0x80 / 255, 0x80 / 255 },
-	cellBg = { 0x25 / 255, 0x25 / 255, 0x25 / 255 }, -- group cells: the colour that shows in the masked corners (#252525)
+	cellBg = { 0x25 / 255, 0x25 / 255, 0x25 / 255 }, -- the solid square behind the party (#252525)
 	aggroLine = { 1, 0, 0 },
 	aggroGlow = { 1, 0, 0x61 / 255 },
 	deadBar = { 0x86 / 255, 0x86 / 255, 0x86 / 255 },     -- dead / ghost: health bar
@@ -456,6 +457,8 @@ local function Unit(point, extra, size)
 		absorbs = true,        -- absorb shields (and heal absorbs) on the health bar
 		borderless = false,   -- "No borders": the bars fill the border's area (Unit Frames 2b)
 		biggerHealth = false, -- with no borders: the health bar merges with the header (every main frame)
+		hideResource = false, -- "No resources": no resource bar (mana, energy, rage...) or its text
+		hideSpecial = false,  -- Player, "Hide special resource": no combo points, runes or special bars
 		portraitShape = 'droplet', -- droplet, circle or square (main frames; the Target is mirrored)
 		markerScale = 1, markerX = 0, markerY = 0, -- the raid marker icon: its size (a factor) and how far from its place (px; + right, + up)
 		npcPortrait = '2d', -- NPCs with the icon styles: 2d (lighter, default) or 3d

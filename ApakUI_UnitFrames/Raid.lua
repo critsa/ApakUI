@@ -417,6 +417,33 @@ local function RangePost(_, frame, inRange, checked, connected)
 	end
 end
 
+-- The cell's rounded corners: mask textures cut the bars themselves (Art.Cut), so outside the curve nothing of the cell
+-- is drawn. The health bar reaches the top corners, and the bottom ones only with no strip or one thinner than the curve.
+local function CutCell(self, radius, power)
+	local on = radius > 0.05
+	local low = on and power < radius
+	local health = { on, on, low, low }
+	-- (the heal and shield bars only when the settings use them, and only on the right-hand corners, to keep the masks few:
+	-- they start at the health's end and rarely reach the left edge)
+	local prediction = (self.db.healPrediction or self.db.absorbs) and true or false
+	for index = 1, 4 do
+		Art.Cut(self.Health, index, health[index], self, 0, radius, self.Health:GetStatusBarTexture(), self.HealthBack)
+		Art.Cut(self.Power, index, on and index > 2 and power > 0, self, 0, radius, self.Power:GetStatusBarTexture(), self.PowerBack)
+		for _, bar in ipairs(self.prediction and self.prediction.all or {}) do
+			Art.Cut(bar, index, prediction and index % 2 == 0 and health[index], self, 0, radius, bar:GetStatusBarTexture())
+		end
+	end
+	self.apakRadius = radius
+end
+
+-- The glow under the mouse is cut the same way, the first time the mouse is on the cell.
+local function CutHover(self, hover)
+	local radius = self.apakRadius or 0
+	for index = 1, 4 do
+		Art.Cut(hover, index, radius > 0.05, self, 0, radius, hover.texture)
+	end
+end
+
 local function Geometry(_, self)
 	if self.cellKind == 'raid' then
 		layout = WantedLayout()
@@ -435,7 +462,7 @@ local function Geometry(_, self)
 	end
 
 	-- (Unit Frames 03) The whole cell is the health bar and the resource bar, touching, with no border and no room round
-	-- them; behind them only the cell colour (Colours: Group cell background), which shows in the four masked corners.
+	-- them; its four corners are cut round (CutCell).
 	local radius = math.min((db.cornerRadius or ns.Size.cornerRadius) * s, db.height / 2, width / 2)
 	self.apakPower = PowerWanted(self)
 	local power = self.apakPower and db.powerHeight * s or 0
@@ -456,9 +483,7 @@ local function Geometry(_, self)
 	self.Health:ClearAllPoints()
 	self.Health:SetPoint('TOPLEFT', 0, 0)
 	self.Health:SetPoint('BOTTOMRIGHT', 0, fillBottom)
-	-- The masked corners belong to the CELL (not to a bar): four pieces of the cell's own radius over the corners of
-	-- whatever is under them, the fill or the thin strip (a piece taller than the strip reaches up over the fill).
-	self.CellCorners:SetRadius(radius)
+	CutCell(self, radius, power)
 
 	-- The name: big, in the middle of the fill, at its left. The health text under it, at the bottom left.
 	-- Sizes follow General's font size (16 = the mockup's), or the frame's own.
@@ -558,13 +583,6 @@ function ns.CellStyle(self, kind)
 	self.PowerBack = Back(self, Power, Color.emptyPower)
 	self.PowerBack.color = nil -- 20 % of the resource's colour (ns.PaintPowerBack)
 	self.Power = Power
-	-- The rounded corners: four pieces in the cell colour over the corners of the whole cell, on a frame above the bars and
-	-- their heal / shield bars (children of Health). The only place the cell colour shows.
-	local cornerHolder = CreateFrame('Frame', nil, self)
-	cornerHolder:SetAllPoints(self)
-	cornerHolder:SetFrameLevel(self:GetFrameLevel() + 6) -- (under the cell's art, level + 10: the borders)
-	self.CellCorners = Art.Corners(self, self, 3, 'cellBg', cornerHolder)
-
 	local name = Text(self, self.TextFrame, 0, nil, 'name')
 	self.NameEntry = self.Texts[#self.Texts]
 	self:Tag(name, '[apak:shortname]')
@@ -626,6 +644,7 @@ function ns.CellStyle(self, kind)
 	hover.texture:SetBlendMode('ADD')
 	self.HoverGlow = hover
 	self:HookScript('OnEnter', function()
+		CutHover(self, hover)
 		hover:Show()
 	end)
 	self:HookScript('OnLeave', function()

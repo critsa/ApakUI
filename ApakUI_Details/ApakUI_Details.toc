@@ -2,7 +2,7 @@
 ## Title: ApakUI |cff69ccf0Details skin|r
 ## Notes: A skin for the Details! damage meter in the style of the ApakUI windows (rounded outline, dark background). Does not change Details itself.
 ## Author: Apaki
-## Version: 1.0.0
+## Version: 1.2.0
 ## X-License: GPL-3.0
 ## Details is NOT listed as a dependency on purpose: this addon must load BEFORE it (see Skin.lua).
 

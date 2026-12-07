@@ -1,5 +1,5 @@
 ## Interface: 70300
-## Title: ApakUI oUF (private copy of oUF)
+## Title: ApakUI |cff69ccf0oUF (v7.0.16)|r
 ## Author: Haste, lightspark, p3lim, Rainrider
 ## Version: 7.0.16
 ## Notes: ApakUI's own copy of the oUF unit frame framework. Does nothing by itself.

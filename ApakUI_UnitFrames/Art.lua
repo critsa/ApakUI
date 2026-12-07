@@ -323,8 +323,8 @@ function Art.FramePlate(frame, parent, name, box, layer, sublevel, role)
 	return Register(frame, plate, role)
 end
 
--- Rounded bar ends: 7.3.5 cannot mask a bar, so four small pieces in the panel's colour
--- cover its square corners (the texture is the top-left one; the others are flipped).
+-- Rounded bar ends away from the panel's edge: four small pieces in the panel's colour
+-- cover the bar's square corners (the texture is the top-left one; the others are flipped).
 local Corners = {}
 Corners.__index = Corners
 function Corners:Paint()
@@ -348,7 +348,7 @@ function Corners:SetRadius(radius)
 	for index, texture in ipairs(self) do
 		texture:SetSize(math.max(radius, 0.01), math.max(radius, 0.01))
 		local wanted = (index <= 2) and self.top ~= false or (index > 2) and self.bottom ~= false
-		texture:SetShown(radius > 0.05 and wanted)
+		texture:SetShown(radius > 0.05 and wanted and not (self.cut and self.cut[index]))
 	end
 end
 
@@ -372,6 +372,37 @@ function Art.Corners(frame, bar, radius, role, holder)
 		corners[#corners + 1] = texture
 	end
 	return Register(frame, corners, role)
+end
+
+-- Mask textures: they cut a bar's own corner, so it can follow the panel's curve with no room between them.
+-- Corners are numbered as above: 1 top left, 2 top right, 3 bottom left, 4 bottom right. Each bar frame gets its own
+-- masks, made the first time they are needed; `...` are the bar's pictures to be cut.
+local MASK_POINT = { 'TOPLEFT', 'TOPRIGHT', 'BOTTOMLEFT', 'BOTTOMRIGHT' }
+local MASK_FILE = { 'TL', 'TR', 'BL', 'BR' }
+
+function Art.Cut(bar, index, on, box, inset, size, ...)
+	local masks = bar.apakMasks or {}
+	bar.apakMasks = masks
+	local mask = masks[index]
+	if on then
+		if not mask then
+			mask = bar:CreateMaskTexture()
+			mask:SetTexture(Media.Mask .. MASK_FILE[index])
+			masks[index] = mask
+		end
+		local point = MASK_POINT[index]
+		mask:ClearAllPoints()
+		mask:SetPoint(point, box, point, (index % 2 == 1) and inset or -inset, (index <= 2) and -inset or inset)
+		mask:SetSize(size, size)
+	end
+	if mask and (mask.apakOn or false) ~= (on and true or false) then
+		mask.apakOn = on and true or false
+		for i = 1, select('#', ...) do
+			local texture = select(i, ...)
+			-- (protected: the game limits how many masks a picture takes; then that corner stays square)
+			pcall(on and texture.AddMaskTexture or texture.RemoveMaskTexture, texture, mask)
+		end
+	end
 end
 
 -- The plain panel (Unit Frames 03): a rounded rectangle made of three plain colour bands and four
@@ -399,8 +430,8 @@ function Round:SetShown(shown)
 	for _, texture in ipairs(self.bands) do
 		texture:SetShown(self.shown)
 	end
-	for _, texture in ipairs(self.discs) do
-		texture:SetShown(self.shown and self.radius > 0.05)
+	for i, texture in ipairs(self.discs) do
+		texture:SetShown(self.shown and self.radius > 0.05 and not (self.hideDisc and self.hideDisc[i]))
 	end
 end
 function Round:Show() self:SetShown(true) end
@@ -431,7 +462,7 @@ function Round:SetRadius(radius)
 		local dx = (i % 2 == 1) and -grow or grow
 		local dy = (i <= 2) and grow or -grow
 		texture:SetPoint(points[i], box, points[i], dx, dy)
-		texture:SetShown(self.shown and r > 0.05)
+		texture:SetShown(self.shown and r > 0.05 and not (self.hideDisc and self.hideDisc[i]))
 	end
 end
 

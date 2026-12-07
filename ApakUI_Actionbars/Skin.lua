@@ -110,6 +110,40 @@ local function Ring(button)
 	button.apakBorder:SetColor(c)
 end
 
+-- The game's extras are drawn at fixed sizes, larger than the button: at small spacing they spill over the neighbours.
+local AUTOCAST_ART = 64 / 35 -- (the gold corners take 35 of the 64 px of their picture)
+local SHINE_ROOM = 41 -- (the button width at which the game's 28 px sparkle path has room for its 13 px sparkles)
+
+-- (a pet button carries two: the one inherited from every action button, never shown, and its own named one, which the
+-- game shows. So the named one is asked first.)
+local function AutoCastable(button)
+	return _G[(button:GetName() or '') .. 'AutoCastable'] or button.AutoCastable
+end
+
+local function FitAutoCast(button, width, line)
+	local corners = AutoCastable(button)
+	if corners then
+		local size = (width - 2 * line) * AUTOCAST_ART
+		corners:SetSize(size, size)
+	end
+	local shine = _G[(button:GetName() or '') .. 'Shine'] or button.AutoCastShine
+	if shine then
+		shine:SetScale(math.min(1, width / SHINE_ROOM))
+	end
+end
+
+-- A flyout button (pet calls, portals...): the game puts the arrow outside the button. Ours keeps it inside the edge.
+local FLYOUT_SIDE = { LEFT = 'LEFT', RIGHT = 'RIGHT', DOWN = 'BOTTOM' }
+
+local function FlyoutArrow(button)
+	local arrow = button.apakSkinned and button.FlyoutArrow
+	if arrow and arrow:IsShown() then
+		local side = FLYOUT_SIDE[button:GetAttribute('flyoutDirection') or 'UP'] or 'TOP'
+		arrow:ClearAllPoints()
+		arrow:SetPoint(side, button, side, 0, 0)
+	end
+end
+
 local function Layout(button)
 	-- Everything is drawn for a 36 px button and scaled with the real one: the same look at any button size.
 	local width = button:GetWidth()
@@ -148,6 +182,7 @@ local function Layout(button)
 	local inner = style == 'bevel' and (n * scale - 0.586 * line + 0.4 * scale) or (n * scale - line)
 	button.apakMask:Set(icon or button, style, math.max(0, inner), ns.RoundColor.dark)
 	button.apakEmptyMask:Set(button.apakEmptyArt, style, math.max(0, inner), ns.RoundColor.dark)
+	FitAutoCast(button, 36 * scale, line)
 	Ring(button)
 	Text(button)
 end
@@ -436,6 +471,22 @@ local function Skin(button)
 	button.apakGoldFill:Hide()
 	button.apakMask = Shapes.Mask(art, 'OVERLAY', 0)
 	button.apakBorder = Shapes.Border(art, 'OVERLAY', 1)
+	-- Above our outline: the autocast corners and the flyout arrow. The game's flyout frame and shadow (bigger than the
+	-- button) never show: the game only shows / hides them, so clear is enough.
+	local corners = AutoCastable(button)
+	if corners then
+		corners:SetParent(art)
+		corners:SetDrawLayer('OVERLAY', 2)
+	end
+	if button.FlyoutArrow then
+		button.FlyoutArrow:SetParent(art)
+		button.FlyoutArrow:SetDrawLayer('OVERLAY', 3)
+	end
+	for _, key in ipairs({ 'FlyoutBorder', 'FlyoutBorderShadow' }) do
+		if button[key] then
+			button[key]:SetAlpha(0)
+		end
+	end
 
 	button:HookScript('OnMouseDown', function(self)
 		if HasAction(self) then -- an empty button does not light up
@@ -463,6 +514,7 @@ local function Skin(button)
 	Refresh(button)
 	Gold(button)
 	Unable(button)
+	FlyoutArrow(button)
 end
 
 -- The zone ability button (garrison, order hall zones) ---------------------------
@@ -660,6 +712,10 @@ if _G.StanceBar_UpdateState then -- the stance buttons' own "active" state
 			end
 		end
 	end)
+end
+
+if _G.ActionButton_UpdateFlyout then
+	hooksecurefunc('ActionButton_UpdateFlyout', FlyoutArrow) -- (on mouse over, on opening, on another spell)
 end
 
 -- The pet buttons change with the pet (new abilities, a stance toggled): ours follows.

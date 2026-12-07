@@ -2,7 +2,7 @@
 ## Title: ApakUI |cff69ccf0Unit Frames|r
 ## Notes: Unit frames built on ApakUI_oUF (the suite's own copy of oUF). Loaded by ApakUI Core.
 ## Author: Apaki
-## Version: 1.0.0
+## Version: 1.2.0
 ## X-License: GPL-3.0
 ## Dependencies: ApakUI_Core, ApakUI_oUF
 ## OptionalDeps: ApakUI_Portraits

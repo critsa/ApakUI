@@ -360,24 +360,43 @@ local function MenuTab(frame, db, Changed)
 	Divider(-266, -490) -- the bags: from the check box to below the last slider (the line is the height of the left column)
 end
 
-local function ActionBarsPage(parent)
-	Heading(parent, 'Action Bars')
+-- The heading of a page of this file, and the module's settings (nil: it is not there, and the page says so).
+local function Start(parent, title)
+	Heading(parent, title)
 	local AB = Core.Actionbars
 	if not (AB and AB.db) then
 		Label(parent, 'The Action Bars module is disabled or failed to load.\nTurn it on in General (needs /reload).', 16, -50,
 			'GameFontHighlight')
 		return
 	end
-	local db = AB.db
-	local function Changed()
+	return AB.db, function()
 		AB.ApplySkin()
+	end
+end
+
+-- Bags & Micromenu: a page of its own, listed under Action Bars after the Encounter Bar (added in EachBar.lua).
+function ns.BagsMenuPage(parent)
+	local db, Changed = Start(parent, 'Bags & Micromenu')
+	if not db then
+		return
+	end
+	local body = CreateFrame('Frame', nil, parent)
+	body.apakTab = true
+	body:SetPoint('TOPLEFT', 0, -40)
+	body:SetPoint('BOTTOMRIGHT')
+	MenuTab(body, db, Changed)
+end
+
+local function ActionBarsPage(parent)
+	local db, Changed = Start(parent, 'Action Bars')
+	if not db then
+		return
 	end
 	ns.Tabs(parent, {
 		{ 'Buttons', ButtonsTab },
 		{ 'Bars', BarsTab },
 		{ 'Statues', StatuesTab },
 		{ 'Texts', TextTab },
-		{ 'Bags & menu', MenuTab, 110 },
 	}, db, Changed)
 end
 

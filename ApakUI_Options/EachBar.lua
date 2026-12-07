@@ -293,3 +293,4 @@ end
 if ns.EncounterBarPage then
 	ns.Options:AddPage('encounterbar', 'Encounter Bar', ns.EncounterBarPage, nil, 'actionbars')
 end
+ns.Options:AddPage('bagsmenu', 'Bags & Micromenu', ns.BagsMenuPage, nil, 'actionbars')

@@ -2,7 +2,7 @@
 ## Title: ApakUI |cff69ccf0Options|r
 ## Notes: Settings window for ApakUI. Only loads when you type /apaui.
 ## Author: Apaki
-## Version: 1.0.0
+## Version: 1.2.0
 ## X-License: GPL-3.0
 ## Dependencies: ApakUI_Core
 ## LoadOnDemand: 1

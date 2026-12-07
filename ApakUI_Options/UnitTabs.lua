@@ -77,6 +77,11 @@ local function NotRaid(_, info)
 	return not info.raid
 end
 
+-- A frame with a portrait and bars (the group cells are not).
+local function Boxed(_, info)
+	return not (info.raid or info.cell)
+end
+
 local function CastRange(info, L)
 	return info.main and L.castHeight or L.smallCastHeight
 end
@@ -400,6 +405,16 @@ local function UnitGeneralBody(parent, scope, db, narrow)
 	if notRaid then
 		Check(parent, 'Bigger health', x, y, Getter(db, 'biggerHealth'), Setter(db, 'biggerHealth'))
 		y = y - 34
+	end
+	if scope:Only('player', 'target', 'focus', 'pet', 'targettarget') then
+		local none = Check(parent, 'No resources', x, y + 4, Getter(db, 'hideResource'), Setter(db, 'hideResource'))
+		Tip(none, 'No mana / energy / rage / focus / runic power bar and no text for it: the health bar takes its room.')
+		y = y - 30
+	end
+	if scope:Only('player') then
+		local special = Check(parent, 'Hide special resource', x, y + 4, Getter(db, 'hideSpecial'), Setter(db, 'hideSpecial'))
+		Tip(special, 'No combo points, chi, holy power, shards, arcane charges, runes or special bar (Insanity, Maelstrom, Astral Power, Stagger...).')
+		y = y - 30
 	end
 	-- The colour button only exists while "Custom colour" is picked.
 	local pick, swatch
@@ -820,7 +835,9 @@ local function UnitWidgetTab(parent, scope, db)
 	parent.apakColumnRule = true -- (its dividers are placed by hand: some rows run across the whole page)
 	local L = UF().Limits
 	local rows = {}
-	if scope:Main() and not scope:Only('party') then
+	-- Frames with a portrait and bars (Pet and Target of Target too), not the group cells.
+	local boxes = (scope:Main() or scope:All(Boxed)) and not scope:Only('party')
+	if boxes then
 		rows[#rows + 1] = { 'Power bar height', 'powerHeight', L.powerHeight }
 		rows[#rows + 1] = { 'Room around the bars  |cff999999(and between them)|r', 'barGap', L.barGap }
 		rows[#rows + 1] = { 'Corner radius  |cff999999(panel and bars)|r', 'cornerRadius', L.cornerRadius }
@@ -866,7 +883,7 @@ local function UnitWidgetTab(parent, scope, db)
 	end
 
 	-- The small class icon on the bar, used with the "Spec icons with class" portrait.
-	if scope:Main() and not scope:Only('party') then
+	if boxes then
 		local x = 300
 		-- Only with the portrait that shows the small class icon (spec icon with class).
 		local icon = Group(parent, function()
@@ -880,11 +897,11 @@ local function UnitWidgetTab(parent, scope, db)
 		Label(icon, '|cff999999Unlock frames to see it.|r', x, -164)
 	end
 
-	-- The raid marker icon (every frame that has one: not the Pet and the Target of Target), under a divider.
+	-- The raid marker icon (every frame has one), under a divider.
 	local nextY
-	if scope:All(function(_, info) return not info.parent end) then
+	do
 		local top = 10 + #rows * 44
-		if scope:Main() and not scope:Only('party') then
+		if boxes then
 			top = math.max(top, 176) -- (the class icon group on the right)
 		end
 		local y = -(top + 16)
@@ -1204,7 +1221,7 @@ function ns.TabsFor(scope, withFrame)
 		local merged = withFrame ~= false and not scope:Only('raid')
 		local skip = (tab[1] == 'Frame' and (withFrame == false or merged))
 			or (tab[1] == 'Auras' and scope.global) -- (auras are set on each frame's own page only)
-			or (tab[1] == 'Widgets' and not (scope:Main() or scope:Only('party') or scope:Only('raid')))
+			or (tab[1] == 'Widgets' and not (scope:Main() or scope:All(Boxed) or scope:Only('party') or scope:Only('raid')))
 		if not skip then
 			if merged and tab[1] == 'General' then
 				tab = { 'Frame', UnitMergedTab } -- (the General tab joins the Frame tab: two columns)

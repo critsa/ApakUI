@@ -443,7 +443,7 @@ Add(health, 'disconnected', 'Offline', colors.disconnected)
 local frames = Group('Frames', 'The flat frames: panel, portrait ring, and what shows in combat or in a vehicle.')
 Add(frames, 'frameBorder', 'Frame border', Color.frameBorder)
 Add(frames, 'frameBg', 'Frame background', Color.frameBg)
-Add(frames, 'cellBg', 'Group cell background  (corners, party background)', Color.cellBg)
+Add(frames, 'cellBg', 'Party background', Color.cellBg)
 Add(frames, 'portraitBorder', 'Portrait border', Color.portraitBorder)
 Add(frames, 'vehicleBorder', 'In a vehicle', Color.vehicleBorder)
 Add(frames, 'deadBar', 'Dead / ghost: health', Color.deadBar)
@@ -653,9 +653,12 @@ end
 local function Restack(self)
 	local spacing = ns.db.barSpacing
 	local y = (self.barHeight or self.db.height) + spacing
-	local detached = self.DetachBox and self.db.detachSpecial
+	local hidden = self.db.hideSpecial -- ("Hide special resource": the special rows are invisible and take no room)
+	local detached = not hidden and self.DetachBox and self.db.detachSpecial
 	for _, row in ipairs(self.Rows) do
-		if detached and row.special then
+		if hidden and row.special then
+			-- (nothing to place)
+		elseif detached and row.special then
 			-- (it stands in the detach box, below)
 		-- (a cast bar on its own place takes no room under the bar; an attached one always does)
 		elseif (row == self.Castbar and not row.detached) or (row ~= self.Castbar and row:IsShown()) then
@@ -1136,6 +1139,7 @@ local function BuildMainBars(self)
 	cornerHolder:SetFrameLevel(Health:GetFrameLevel() + 3)
 	local healthCorners = Art.Corners(self, Health, Size.cornerRadius, 'frameBg', cornerHolder) -- rounded ends ("Corner radius")
 	local powerCorners = Art.Corners(self, Power, Size.cornerRadius, 'frameBg')
+	self.healthCorners, self.powerCorners = healthCorners, powerCorners
 
 	local name = Text(self, self.TextFrame, 0, nil, 'name')
 	self:Tag(name, '[apak:name]')
@@ -1152,7 +1156,11 @@ local function BuildMainBars(self)
 		-- curve, or its square outer corner shows beyond the rounded outline (a dark nub). That needs the bar to stand at
 		-- least 0.3 x the corner radius from the panel's edge, so the room around the bars never goes below that.
 		local radius = db.cornerRadius or Size.cornerRadius
-		local pad = math.max(gap * 1.8, radius > 0.05 and (radius * 0.3 + 0.4) or 0, 1) -- (at least 1 px: the aggro border stands in it)
+		-- (room 0 and square corners: the bars touch the border; the 1 px aggro border is then drawn over it)
+		local least = radius > 0.05 and (radius * 0.3 + 0.4) or 0
+		-- With corner masks the bars may stand closer than that: the masks then cut the bars themselves.
+		local cut = self.cornerMasks and gap * 1.8 < least
+		local pad = cut and gap * 1.8 or math.max(gap * 1.8, least)
 		-- "Bigger Health" (example 2): no header zone, the health bar goes up to the top of the frame, at the same
 		-- distance from it as the resource bar is from the health bar; the name and the badges stand over the bar.
 		local bigger = db.biggerHealth and true or false
@@ -1184,7 +1192,10 @@ local function BuildMainBars(self)
 		local first = headerHeight
 		local avail = barHeight - first - pad -- health + gap + resource
 		local resource = math.max(4, math.min(db.powerHeight, avail - gap - 8))
-		local healthHeight = avail - gap - resource
+		-- "No resources": the health takes the whole room. The (invisible) resource bar keeps its size at the bottom of
+		-- it, so a text hung on it still has a place.
+		local hidden = db.hideResource and true or false
+		local healthHeight = hidden and avail or (avail - gap - resource)
 		local function Place(bar, nearIn, y, height)
 			local left, right = nearIn, -side
 			if mirrored then
@@ -1196,19 +1207,59 @@ local function BuildMainBars(self)
 			bar:SetHeight(height)
 		end
 		local top = -first
-		Place(Health, circle and -Size.circle.health or side, top, healthHeight)
-		Place(Power, circle and -Size.circle.power or side, top - healthHeight - gap, resource)
+		-- (a health that reaches the bottom goes as far under the circle as the resource bar does)
+		Place(Health, circle and -(hidden and Size.circle.power or Size.circle.health) or side, top, healthHeight)
+		Place(Power, circle and -Size.circle.power or side, hidden and (top - avail + resource) or (top - healthHeight - gap), resource)
 		-- Corner radius: the panel and the bar ends (never more than half of what they round).
 		self.PanelBg:SetRadius(math.min(radius, barHeight / 2))
 		self.PanelArt:SetRadius(math.min(radius, barHeight / 2) + Size.panelLine)
+		-- Corner masks: where a bar reaches into a corner of the panel (on the side away from the portrait), it is cut on
+		-- a curve that runs along the panel's own; the covering piece of that corner is then not used.
+		local outer = math.min(radius, barHeight / 2)
+		local inside = outer - pad -- the radius of that curve
+		local function CutCorners(corners, barTop, height)
+			local at = {}
+			if cut and inside > 0.5 then
+				local up, down = barTop < outer, barTop + height > barHeight - outer
+				local left, right = none or mirrored, none or not mirrored
+				at[1], at[2], at[3], at[4] = up and left, up and right, down and left, down and right
+			end
+			corners.cut = at
+			return at
+		end
+		local healthCut = CutCorners(healthCorners, first, healthHeight)
+		local powerCut = CutCorners(powerCorners, hidden and (first + avail - resource) or (first + healthHeight + gap), resource)
+		if self.cornerMasks then
+			-- Bars right on the border: the dark corner of the panel is left out where a bar is cut. Both have the same soft
+			-- edge there, and the dark showed through it as a faint line; now only the border's own colour is under it.
+			local bare = {}
+			for index = 1, 4 do
+				bare[index] = pad < 0.5 and (healthCut[index] or powerCut[index]) or false
+			end
+			self.PanelBg.hideDisc = bare
+			self.PanelBg:SetRadius(outer)
+			for index = 1, 4 do
+				Art.Cut(Health, index, healthCut[index], self.PanelBox, pad, inside, Health:GetStatusBarTexture(), self.HealthBack)
+				Art.Cut(Power, index, powerCut[index], self.PanelBox, pad, inside, Power:GetStatusBarTexture(), self.PowerBack)
+				for _, bar in ipairs(self.prediction and self.prediction.all or {}) do
+					Art.Cut(bar, index, healthCut[index], self.PanelBox, pad, inside, bar:GetStatusBarTexture())
+				end
+			end
+		end
+		-- Room 0 and a resource bar: the two bars touch, so where they meet they are straight (no rounded ends there).
+		local joined = gap < 0.05 and not hidden
+		healthCorners.bottom, powerCorners.top = not joined, not joined
 		healthCorners:SetRadius(math.min(radius, healthHeight / 2))
 		powerCorners:SetRadius(math.min(radius, resource / 2))
 		-- The aggro border: round the two bars together (its outer edge 1 px outside them).
 		self.BarsBox:ClearAllPoints()
 		self.BarsBox:SetPoint('TOPLEFT', Health, 'TOPLEFT')
-		self.BarsBox:SetPoint('BOTTOMRIGHT', Power, 'BOTTOMRIGHT')
+		self.BarsBox:SetPoint('BOTTOMRIGHT', hidden and Health or Power, 'BOTTOMRIGHT')
 		-- (the top corners are the health bar's, the bottom ones the resource bar's: each outer radius = its bar's + 1)
-		self.Over.aggroBorder:SetRadius(math.min(radius, healthHeight / 2) + 1, math.min(radius, resource / 2) + 1)
+		local topRadius = (healthCut[1] or healthCut[2]) and inside or math.min(radius, healthHeight / 2)
+		local lowCut = hidden and healthCut or powerCut
+		local lowRadius = (lowCut[3] or lowCut[4]) and inside or math.min(radius, (hidden and healthHeight or resource) / 2)
+		self.Over.aggroBorder:SetRadius(topRadius + 1, lowRadius + 1)
 		ns.Overlays(self)
 
 		-- The texts stand where the settings say (the name in the header, from the border's end).
@@ -3147,6 +3198,26 @@ ns.Kit = {
 
 -- key: player, target, focus or party. Party frames are laid out like the
 -- player's (portrait on the left, if one is chosen).
+-- "No resources": the power element is switched off (no events, no work) while the frame hides it. Only once the
+-- frame is built (ApakState): oUF enables its elements after the style, so UpdateAllElements syncs once more.
+local function SyncPower(self)
+	if not self.ApakState then
+		return
+	end
+	if self.db.hideResource then
+		if self:IsElementEnabled('Power') then
+			self:DisableElement('Power')
+			self.apakPowerOff = true
+		end
+	elseif self.apakPowerOff then
+		self.apakPowerOff = nil
+		pcall(self.EnableElement, self, 'Power')
+		if self.Power.ForceUpdate and self.unit and UnitExists(self.unit) then
+			self.Power:ForceUpdate()
+		end
+	end
+end
+
 local function MainStyle(self, key)
 	local isPlayer = key == 'player'
 	-- Pet and ToT (Frames 22): the same frame as the Player's / Target's, drawn at a
@@ -3155,6 +3226,7 @@ local function MainStyle(self, key)
 	-- inherits the higher level.
 	local isSmall = key == 'pet' or key == 'targettarget'
 	self.isSmall = isSmall
+	self.cornerMasks = self.CreateMaskTexture ~= nil -- (the bars can be cut on the panel's curve: Art.Cut)
 	if isSmall then
 		self:SetFrameLevel(self:GetFrameLevel() + 14)
 	end
@@ -3342,7 +3414,25 @@ local function MainStyle(self, key)
 
 	if not isSmall then
 		BuildIndicators(self, portrait, key)
+	else
+		-- Pet and ToT: of the indicators only the raid marker (drawn at the frame's own scale, as on the Target).
+		self.RaidTargetIndicator = Standard(self.TextFrame, 44, 'CENTER', bar, 'TOP', 0, 0)
+		self.markBase = 44
+		Spot(self, self.RaidTargetIndicator, { 'CENTER', 'bar', 'TOP', 0, 0 })
 	end
+	-- "No resources": the resource bar and its text. "Hide special resource" (Player): the combo points and special bars.
+	OnGeometry(self, function(db)
+		local alpha = db.hideResource and 0 or 1
+		self.Power:SetAlpha(alpha)
+		self.PowerText:SetAlpha(alpha)
+		for _, row in ipairs(self.Rows) do
+			if row.special then
+				row:SetAlpha(db.hideSpecial and 0 or 1)
+			end
+		end
+		SyncPower(self)
+	end)
+	hooksecurefunc(self, 'UpdateAllElements', SyncPower)
 	OnGeometry(self, function()
 		PlaceSpots(self)
 		Restack(self)
@@ -3505,7 +3595,7 @@ local function PartySnippet(db)
 	return string.format('self:SetWidth(%.3f) self:SetHeight(%.3f)', FrameWidth(db), FrameHeight(db))
 end
 
---- The solid square behind the party ("Background around the party"; it hides the cells' corner pieces): one texture
+--- The solid square behind the party ("Background around the party"; it shows in the cells' rounded corners too): one texture
 -- of the header, hung from the two frames at the ends of the group, `backSize` px beyond them. So it follows the gap,
 -- the direction and who is in the group by itself (in combat too: a texture is not protected).
 function ns.PartyBack()
@@ -3532,7 +3622,7 @@ function ns.PartyBack()
 	if not back then
 		back = header:CreateTexture(nil, 'BACKGROUND', nil, -8)
 		header.apakBack = back
-		-- (the colour of the corner pieces, repainted with the first frame's pieces when Colours change)
+		-- (repainted with the first frame's pieces when Colours change)
 		local piece = { Paint = function()
 			local c = Color.cellBg
 			back:SetColorTexture(c[1], c[2], c[3])

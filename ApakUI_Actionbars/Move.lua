@@ -52,7 +52,7 @@ end
 
 -- The micro menu and the bags -------------------------------------------------------------------------------
 -- While the unit frames are unlocked a coloured box shows over each of them. Drag it and the menu / the bags go
--- with it: the place is saved as the same X and Y the sliders of "Bags & menu" use (from the bottom right corner of the
+-- with it: the place is saved as the same X and Y the sliders of "Bags & Micromenu" use (from the bottom right corner of the
 -- screen), and the box follows the real thing (ns.ApplyMenu places it).
 local MICRO_BUTTONS = {
 	'CharacterMicroButton', 'SpellbookMicroButton', 'TalentMicroButton', 'AchievementMicroButton',
